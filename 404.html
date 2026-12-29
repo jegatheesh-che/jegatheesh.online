@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — Page Not Found | Jegatheesh Web Studio</title>
+  <meta name="theme-color" content="#09090b">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #09090b;
+      --ink: #f5f4f0;
+      --muted: rgba(245, 244, 240, 0.65);
+      --line: rgba(245, 244, 240, 0.14);
+      --accent: #f59e0b;
+    }
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Helvetica Neue", Helvetica, Arial, system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 82% 18%, rgba(245, 158, 11, 0.16), transparent 42%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: auto, 64px 64px, 64px 64px;
+    }
+    a { color: inherit; text-decoration: none; }
+    .jws-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px clamp(20px, 4vw, 56px);
+      border-bottom: 1px solid var(--line);
+    }
+    .jws-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .jws-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+    }
+    .jws-nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: clamp(14px, 2.5vw, 28px);
+      font: 500 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .jws-nav-links a {
+      color: var(--muted);
+      transition: color 0.2s ease;
+    }
+    .jws-nav-links a:hover { color: var(--ink); }
+    .jws-nav-cta {
+      color: #09090b !important;
+      background: var(--ink);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 600 !important;
+      transition: background 0.2s ease, transform 0.2s ease !important;
+    }
+    .jws-nav-cta:hover {
+      background: var(--accent);
+      transform: translateY(-1px);
+    }
+    .jws-main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: clamp(48px, 8vw, 96px) clamp(20px, 4vw, 56px);
+    }
+    .jws-badge {
+      display: inline-block;
+      margin-bottom: 24px;
+      padding: 7px 14px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 999px;
+      color: var(--accent);
+      font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    .jws-code {
+      font-size: clamp(88px, 19vw, 220px);
+      font-weight: 700;
+      letter-spacing: -0.055em;
+      line-height: 0.85;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, #f5f4f0 40%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .jws-title {
+      font-size: clamp(28px, 4.2vw, 52px);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin-bottom: 18px;
+      max-width: 18ch;
+    }
+    .jws-copy {
+      max-width: 58ch;
+      font-size: clamp(15px, 1.3vw, 18px);
+      line-height: 1.65;
+      color: var(--muted);
+      margin-bottom: 36px;
+    }
+    .jws-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .jws-btn-primary, .jws-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 26px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .jws-btn-primary {
+      background: var(--accent);
+      color: #09090b;
+    }
+    .jws-btn-primary:hover {
+      background: #fbbf24;
+      transform: translateY(-2px);
+    }
+    .jws-btn-secondary {
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+    .jws-btn-secondary:hover {
+      border-color: var(--ink);
+      transform: translateY(-2px);
+    }
+    .jws-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px 28px;
+      padding: 22px clamp(20px, 4vw, 56px);
+      border-top: 1px solid var(--line);
+      font: 500 11px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .jws-foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .jws-foot a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+    @media (max-width: 640px) {
+      .jws-nav { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="jws-nav">
+    <a class="jws-brand" href="https://jegatheeshwebstudio.online" target="_blank" rel="noopener">
+      <span class="jws-dot" aria-hidden="true"></span>
+      <span>Jegatheesh Web Studio</span>
+    </a>
+    <nav class="jws-nav-links" aria-label="Error page navigation">
+      <a href="/">Back to Site</a>
+      <a href="https://www.instagram.com/jegatheeshwebstudio.in" target="_blank" rel="noopener">Instagram</a>
+      <a href="mailto:founder@jegatheeshwebstudio.online">Contact</a>
+      <a class="jws-nav-cta" href="https://jegatheeshwebstudio.online" target="_blank" rel="noopener">Visit Studio &nearr;</a>
+    </nav>
+  </header>
+
+  <main class="jws-main">
+    <span class="jws-badge">Error 404 &middot; Page Not Found</span>
+    <div class="jws-code">404</div>
+    <h1 class="jws-title">This page does not exist.</h1>
+    <p class="jws-copy">
+      The link you followed may be broken or moved. Explore high-craft web design, animations, and custom digital experiences crafted by <strong>Jegatheesh Web Studio</strong>, or head back to the homepage.
+    </p>
+    <div class="jws-actions">
+      <a class="jws-btn-primary" href="https://jegatheeshwebstudio.online" target="_blank" rel="noopener">Go to Jegatheesh Web Studio &nearr;</a>
+      <a class="jws-btn-secondary" href="/">&larr; Return to Site</a>
+    </div>
+  </main>
+
+  <footer class="jws-foot">
+    <span>&copy; 2026 Jegatheesh Web Studio</span>
+    <div class="jws-foot-links">
+      <a href="mailto:founder@jegatheeshwebstudio.online">founder@jegatheeshwebstudio.online</a>
+      <a href="tel:+917010254014">+91 7010254014</a>
+      <a href="https://www.instagram.com/jegatheeshwebstudio.in" target="_blank" rel="noopener">@jegatheeshwebstudio.in</a>
+    </div>
+  </footer>
+</body>
+</html>
