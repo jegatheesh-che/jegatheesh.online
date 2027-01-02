@@ -17,7 +17,6 @@
     var skipBtn = preloader.querySelector(".pl-skip");
     var wordEl = preloader.querySelector(".pl-word");
     var photos = preloader.querySelectorAll(".pl-photo");
-    var vid = preloader.querySelector("video");
     var seen = false;
     try { seen = sessionStorage.getItem("jws_pl_seen") === "1"; } catch (e) {}
 
@@ -25,6 +24,7 @@
     function finishPreloader() {
       if (finished) return;
       finished = true;
+      document.documentElement.classList.remove("is-preloading");
       preloader.classList.add("is-done");
       try { sessionStorage.setItem("jws_pl_seen", "1"); } catch (e) {}
       revealHero();
@@ -36,6 +36,7 @@
       preloader.classList.add("is-done");
       revealHero();
     } else {
+      document.documentElement.classList.add("is-preloading");
       if (skipBtn) skipBtn.addEventListener("click", finishPreloader);
       document.addEventListener("keydown", function (e) {
         if (!finished && e.key === "Escape") finishPreloader();
@@ -57,13 +58,7 @@
       function nextFrame() {
         if (finished) return;
         if (step >= frames.length) {
-          if (vid && vid.readyState >= 2) {
-            vid.hidden = false;
-            vid.play().catch(function () {});
-            setTimeout(finishPreloader, 450);
-          } else {
-            finishPreloader();
-          }
+          finishPreloader();
           return;
         }
         var f = frames[step++];
@@ -76,7 +71,7 @@
       }
 
       nextFrame();
-      setTimeout(finishPreloader, 2600);
+      setTimeout(finishPreloader, 2400);
     }
   } else {
     revealHero();
@@ -92,12 +87,12 @@
 
     function fitStranger() {
       strangerWrap.style.setProperty("--fit", "1");
-      var stage = strangerWrap.closest(".hero") || document.body;
+      var stage = strangerWrap.closest(".hero-stage") || document.body;
       var target = strangerWrap.querySelector(".hero-slot-btn, .hero-placeholder") || strangerWrap;
       var tRect = target.getBoundingClientRect();
       var sRect = stage.getBoundingClientRect();
       if (!tRect.width || !sRect.width) return;
-      var maxW = window.innerWidth >= 1025 ? sRect.width * 0.34 : sRect.width - 32;
+      var maxW = window.innerWidth >= 1025 ? Math.max(120, sRect.right - tRect.left - 8) : sRect.width - 32;
       var ratio = Math.min(1, maxW / tRect.width);
       strangerWrap.style.setProperty("--fit", String(Math.max(0.38, ratio)));
     }
@@ -176,6 +171,7 @@
 
   if (nav && burger && takeover) {
     function setMenu(open) {
+      if (open) nav.classList.remove("away");
       nav.classList.toggle("open", open);
       burger.setAttribute("aria-expanded", String(open));
       if (open) {
@@ -211,7 +207,7 @@
     }, { passive: true });
   }
 
-  /* 4. Reveal Sections on Scroll (with strict fallback so nothing stays hidden) */
+  /* 4. Reveal Sections on Scroll (with rAF fallback so nothing stays hidden) */
   var revealTargets = document.querySelectorAll(".bq, .wstrip, .faq, .hli, .site-footer");
   function markVisible(el) {
     el.classList.add("in");
@@ -227,7 +223,7 @@
           io.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.06, rootMargin: "0px 0px -4% 0px" });
+    }, { threshold: 0.02, rootMargin: "120px 0px" });
 
     revealTargets.forEach(function (el) { io.observe(el); });
   } else {
@@ -239,30 +235,44 @@
     revealTargets.forEach(function (el) {
       if (el.classList.contains("in")) return;
       var r = el.getBoundingClientRect();
-      if (r.top < vh * 0.96 && r.bottom > 0) markVisible(el);
+      if (r.top < vh * 1.15) markVisible(el);
     });
   }
-  window.addEventListener("scroll", checkScrollRevealFallback, { passive: true });
-  setTimeout(checkScrollRevealFallback, 150);
 
-  /* 5. Services Focus Blur (.sfold-w) */
+  /* 5. Services Focus Blur (.sfold-w) — rAF throttled */
+  var sfoldSection = document.getElementById("person");
   var sfoldWords = document.querySelectorAll(".sfold-w");
-  if (sfoldWords.length && !reducedMotion) {
-    function updateBlur() {
-      var vh = window.innerHeight || 800;
-      var center = vh * 0.52;
-      sfoldWords.forEach(function (w) {
-        var r = w.getBoundingClientRect();
-        var mid = r.top + r.height * 0.5;
-        var dist = Math.abs(mid - center) / (vh * 0.55);
-        var blur = Math.max(0, Math.min(4.2, (dist - 0.35) * 5.2));
-        w.style.setProperty("--sfold-blur", blur.toFixed(2));
-      });
+  function updateBlur() {
+    if (!sfoldWords.length || reducedMotion || !sfoldSection) return;
+    var sr = sfoldSection.getBoundingClientRect();
+    var vh = window.innerHeight || 800;
+    if (sr.bottom < 0 || sr.top > vh) return;
+    var center = vh * 0.52;
+    var rects = Array.prototype.map.call(sfoldWords, function (w) {
+      return w.getBoundingClientRect();
+    });
+    for (var i = 0; i < sfoldWords.length; i++) {
+      var r = rects[i];
+      var mid = r.top + r.height * 0.5;
+      var dist = Math.abs(mid - center) / (vh * 0.55);
+      var blur = Math.max(0, Math.min(3.5, (dist - 0.35) * 4.5));
+      sfoldWords[i].style.setProperty("--sfold-blur", blur.toFixed(2));
     }
-    window.addEventListener("scroll", updateBlur, { passive: true });
-    window.addEventListener("resize", updateBlur);
-    updateBlur();
   }
+
+  var scrollRaf = 0;
+  function onScroll() {
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(function () {
+      scrollRaf = 0;
+      checkScrollRevealFallback();
+      updateBlur();
+    });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", updateBlur);
+  checkScrollRevealFallback();
+  updateBlur();
 
   /* 6. Hire Section Tiled Lines (.hli) */
   var hliStage = document.querySelector(".hli-stage");
@@ -278,8 +288,8 @@
       advantage: [1668, 345]
     };
     var wordKeys = ["hire", "your", "unfair", "advantage"];
-    var posDesktop = [[0.05, 0.07, -7], [0.7, 0.5, 6], [0.08, 0.52, -4], [0.36, 0.16, 3]];
-    var posMobile = [[0.06, 0.14, -7], [0.54, 0.30, 6], [0.06, 0.45, -4], [0.03, 0.64, 3]];
+    var posDesktop = [[0.06, 0.14, -5], [0.48, 0.22, 5], [0.08, 0.45, -3], [0.24, 0.65, 2]];
+    var posMobile = [[0.06, 0.14, -5], [0.54, 0.28, 5], [0.06, 0.43, -3], [0.04, 0.61, 2]];
 
     function layoutHire() {
       hliLines.innerHTML = "";
